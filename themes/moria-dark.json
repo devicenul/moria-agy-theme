@@ -1,0 +1,57 @@
+{
+  "id": "moria-dark",
+  "label": "Mines of Moria",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0b0e12",
+    "foreground": "#dfe6ee",
+    "primary": "#ff5a1f",
+    "primaryForeground": "#0d0704",
+    "codeForeground": "#f2cb82",
+    "sidebar": "#0f131a",
+    "card": "#131820",
+    "homeGlow": "#ff5a1f28",
+    "border": "#9cb0c91f",
+    "cardBorder": "#9cb0c929",
+    "link": "#82bce6",
+    "success": "#74c994",
+    "warning": "#f2b852",
+    "error": "#f26d6b",
+    "sidebarStrong": "#080a0e",
+    "cardStrong": "#19202b",
+    "borderStrong": "#b0c6e045",
+    "cardBorderStrong": "#bed4f054"
+  },
+  "syntax": {
+    "comment": "#7d8b9e",
+    "punctuation": "#99a6b8",
+    "property": "#82bce6",
+    "deleted": "#f26d6b",
+    "inserted": "#74c994",
+    "tag": "#ff6e38",
+    "constant": "#f2b852",
+    "number": "#f59e56",
+    "string": "#8fd1a2",
+    "attrName": "#ebd086",
+    "builtin": "#76c4d4",
+    "operator": "#d49c6e",
+    "variable": "#dfe6ee",
+    "attrValue": "#8fd1a2",
+    "keyword": "#c49eeb",
+    "function": "#f5914a",
+    "className": "#f2cb82",
+    "regex": "#e386a2"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/moria-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/moria-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.78
+    }
+  }
+}

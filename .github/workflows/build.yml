@@ -1,0 +1,74 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Regenerate theme and SVGs (WCAG + XML validation)
+        run: |
+          set -euo pipefail
+          python3 -B tools/generate.py | tee generate.log
+          if grep -E '^\s+LOW\b' generate.log; then
+            echo "ERROR: Found LOW WCAG contrast entry!"
+            exit 1
+          fi
+          rm -f generate.log
+
+      - name: Check output files and <= 400 KiB SVG budget
+        run: |
+          set -euo pipefail
+          for f in \
+            themes/moria-dark.json \
+            assets/moria-home.svg \
+            assets/moria-chat.svg; do
+            test -f "$f" || { echo "Missing output file: $f"; exit 1; }
+          done
+          for svg in assets/moria-home.svg assets/moria-chat.svg; do
+            sz=$(wc -c < "$svg")
+            echo "$svg: $sz bytes"
+            if [ "$sz" -gt 409600 ]; then
+              echo "ERROR: $svg exceeds 409600-byte (400 KiB) budget ($sz bytes)"
+              exit 1
+            fi
+          done
+
+      - name: Verify generated outputs match committed files
+        run: git diff --exit-code themes/ assets/
+
+  release:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package runtime plugin zip
+        run: |
+          set -euo pipefail
+          rm -rf dist moria-theme.zip
+          mkdir -p dist/moria
+          cp plugin.json README.md dist/moria/
+          cp -r themes assets dist/moria/
+          (cd dist && zip -r ../moria-theme.zip moria)
+          unzip -l moria-theme.zip
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" moria-theme.zip \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
