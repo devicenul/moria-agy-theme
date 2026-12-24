@@ -145,18 +145,20 @@ def build_dust_motes() -> str:
 
 
 def build_balrog_embers() -> str:
-    """Fiery embers rising from the abyssal chasm when the Balrog stirs below."""
+    """Bright fiery embers rising from the abyssal chasm when the Balrog stirs below."""
     embers = [
-        (540, 725, 1.4, 9.5, -1.2, "ember-a"),
-        (588, 740, 1.1, 11.2, -4.5, "ember-b"),
-        (628, 718, 1.5, 10.4, -2.8, "ember-a"),
-        (668, 736, 1.2, 12.0, -6.1, "ember-b"),
-        (712, 722, 1.3, 10.8, -3.4, "ember-a"),
-        (442, 540, 1.0, 11.6, -5.0, "ember-b"),
-        (462, 528, 1.1, 9.9, -2.1, "ember-a"),
+        (525, 725, 1.8, 9.2, -1.0, "ember-a"),
+        (572, 740, 1.5, 10.8, -4.1, "ember-b"),
+        (618, 715, 2.0, 9.8, -2.4, "ember-a"),
+        (658, 736, 1.6, 11.4, -5.8, "ember-b"),
+        (705, 720, 1.8, 10.2, -3.2, "ember-a"),
+        (595, 690, 1.5, 8.8, -6.5, "ember-b"),
+        (438, 540, 1.4, 10.6, -4.7, "ember-b"),
+        (462, 526, 1.5, 9.5, -1.9, "ember-a"),
+        (418, 534, 1.3, 11.1, -7.2, "ember-a"),
     ]
     return "\n      ".join(
-        f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ff7a24" class="{cls}" '
+        f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ff9436" class="{cls}" '
         f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
         for x, y, r, dur, delay, cls in embers
     )
@@ -193,10 +195,10 @@ def render_svg(b64_img: str, surface: str) -> str:
             fill="#000000" opacity="0.88" filter="url(#blurTight)"/>
     </mask>
 
-    <!-- Cavern Light Shaft -->
+    <!-- Cavern Moonlight Shaft (dims and shifts subtly as unseen clouds pass above the roof cleft) -->
     <linearGradient id="shaftGrad" x1="25%" y1="0%" x2="72%" y2="100%">
-      <stop offset="0%" stop-color="#d4ecff" stop-opacity="0.28"/>
-      <stop offset="45%" stop-color="#8eb8dc" stop-opacity="0.11"/>
+      <stop offset="0%" stop-color="#dcf0ff" stop-opacity="0.38"/>
+      <stop offset="45%" stop-color="#96c2e8" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#5c82a8" stop-opacity="0"/>
     </linearGradient>
 
@@ -207,17 +209,19 @@ def render_svg(b64_img: str, surface: str) -> str:
       <stop offset="100%" stop-color="#222e3d" stop-opacity="0"/>
     </radialGradient>
 
-    <!-- Balrog Shadow-and-Flame Chasm Underglow -->
-    <radialGradient id="balrogDeepGlow" cx="50%" cy="75%" r="55%">
-      <stop offset="0%" stop-color="#ff942e" stop-opacity="0.86"/>
-      <stop offset="32%" stop-color="#e83808" stop-opacity="0.56"/>
-      <stop offset="68%" stop-color="#8c1202" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#3a0400" stop-opacity="0"/>
+    <!-- Balrog Shadow-and-Flame Chasm Underglow (rich, unmistakable fiery red-orange) -->
+    <radialGradient id="balrogDeepGlow" cx="50%" cy="74%" r="56%">
+      <stop offset="0%" stop-color="#ffbb4d" stop-opacity="0.98"/>
+      <stop offset="28%" stop-color="#ff4810" stop-opacity="0.82"/>
+      <stop offset="60%" stop-color="#c41804" stop-opacity="0.46"/>
+      <stop offset="86%" stop-color="#6e0a00" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#2e0200" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="balrogFarGlow" cx="50%" cy="68%" r="50%">
-      <stop offset="0%" stop-color="#ff6a1a" stop-opacity="0.62"/>
-      <stop offset="50%" stop-color="#b81c04" stop-opacity="0.26"/>
-      <stop offset="100%" stop-color="#4a0600" stop-opacity="0"/>
+    <radialGradient id="balrogFarGlow" cx="50%" cy="66%" r="52%">
+      <stop offset="0%" stop-color="#ff8c28" stop-opacity="0.92"/>
+      <stop offset="42%" stop-color="#e62c06" stop-opacity="0.58"/>
+      <stop offset="78%" stop-color="#8a1002" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#3a0400" stop-opacity="0"/>
     </radialGradient>
 
     <!-- Surface Fades -->
@@ -235,10 +239,18 @@ def render_svg(b64_img: str, surface: str) -> str:
   </defs>
 
   <style>
-    /* Cavern Light Shaft and Drifting Dust Motes */
-    @keyframes shaftPulse {{
-      0%, 100% {{ opacity: 0.58; }}
-      50% {{ opacity: 0.96; }}
+    /* Cavern Moonlight Shaft (subtle slow cloud-passing drift + dimming) and Dust Motes */
+    @keyframes shaftCloudPass {{
+      0%, 100% {{ opacity: 0.94; transform: translateX(0px) skewX(0deg); }}
+      24% {{ opacity: 0.36; transform: translateX(10px) skewX(1.2deg); }}
+      38% {{ opacity: 0.22; transform: translateX(14px) skewX(1.6deg); }}
+      58% {{ opacity: 0.88; transform: translateX(4px) skewX(0.4deg); }}
+      78% {{ opacity: 0.54; transform: translateX(-8px) skewX(-0.9deg); }}
+    }}
+    @keyframes shaftCloudPass2 {{
+      0%, 100% {{ opacity: 0.72; transform: translateX(0px); }}
+      35% {{ opacity: 0.24; transform: translateX(-12px); }}
+      68% {{ opacity: 0.90; transform: translateX(10px); }}
     }}
     @keyframes dustFloat {{
       0%, 100% {{ transform: translate(0px, 0px) scale(0.75); opacity: 0.16; }}
@@ -249,43 +261,45 @@ def render_svg(b64_img: str, surface: str) -> str:
       0%, 100% {{ transform: translate(-18px, 8px); opacity: 0.42; }}
       50% {{ transform: translate(22px, -12px); opacity: 0.78; }}
     }}
-    .shaft-ray {{ animation: shaftPulse 18s ease-in-out infinite; }}
+    .shaft-ray {{ transform-origin: 448px 0px; animation: shaftCloudPass 42s ease-in-out infinite; }}
+    .shaft-ray-2 {{ transform-origin: 452px 0px; animation: shaftCloudPass2 57s ease-in-out infinite -14s; }}
     .dust-float {{ transform-box: fill-box; transform-origin: center; animation: dustFloat 16s ease-in-out infinite; }}
     .mist-rise {{ animation: mistRise 28s ease-in-out infinite; }}
 
-    /* Rare Balrog Stirring Below the Bridge of Khazad-dum (66s cycle) */
+    /* Balrog Stirring Below the Bridge of Khazad-dum (44s cycle, bold unmistakable crimson-orange glow) */
     @keyframes balrogCycle {{
-      0%, 44% {{ opacity: 0; }}
-      54% {{ opacity: 0.88; }}
-      62% {{ opacity: 0.64; }}
-      70% {{ opacity: 0.96; }}
-      82%, 100% {{ opacity: 0; }}
+      0%, 18% {{ opacity: 0.12; }}
+      32% {{ opacity: 0.96; }}
+      46% {{ opacity: 0.74; }}
+      60% {{ opacity: 1.00; }}
+      76% {{ opacity: 0.82; }}
+      90%, 100% {{ opacity: 0.12; }}
     }}
     @keyframes flameBreath {{
-      0%, 100% {{ transform: scale(0.95); }}
-      40% {{ transform: scale(1.06); }}
-      75% {{ transform: scale(0.98); }}
+      0%, 100% {{ transform: scale(0.94); }}
+      38% {{ transform: scale(1.08); }}
+      72% {{ transform: scale(0.98); }}
     }}
     @keyframes emberRiseA {{
       0% {{ transform: translate(0px, 0px) scale(0.7); opacity: 0; }}
-      18% {{ opacity: 0.92; }}
-      82% {{ opacity: 0.48; }}
-      100% {{ transform: translate(-22px, -165px) scale(0.25); opacity: 0; }}
+      18% {{ opacity: 0.96; }}
+      82% {{ opacity: 0.56; }}
+      100% {{ transform: translate(-24px, -185px) scale(0.25); opacity: 0; }}
     }}
     @keyframes emberRiseB {{
       0% {{ transform: translate(0px, 0px) scale(0.6); opacity: 0; }}
-      20% {{ opacity: 0.84; }}
-      84% {{ opacity: 0.38; }}
-      100% {{ transform: translate(18px, -145px) scale(0.25); opacity: 0; }}
+      20% {{ opacity: 0.90; }}
+      84% {{ opacity: 0.46; }}
+      100% {{ transform: translate(20px, -165px) scale(0.25); opacity: 0; }}
     }}
-    .balrog-cycle {{ animation: balrogCycle 66s ease-in-out infinite; }}
-    .flame-breath {{ transform-box: fill-box; transform-origin: center bottom; animation: flameBreath 4.2s ease-in-out infinite; }}
-    .ember-a {{ animation: emberRiseA 10s ease-out infinite; }}
-    .ember-b {{ animation: emberRiseB 11.5s ease-out infinite; }}
+    .balrog-cycle {{ animation: balrogCycle 44s ease-in-out infinite; }}
+    .flame-breath {{ transform-box: fill-box; transform-origin: center bottom; animation: flameBreath 3.8s ease-in-out infinite; }}
+    .ember-a {{ animation: emberRiseA 9.5s ease-out infinite; }}
+    .ember-b {{ animation: emberRiseB 11.0s ease-out infinite; }}
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
-      .balrog-cycle {{ opacity: 0.42; }}
+      .balrog-cycle {{ opacity: 0.78; }}
       .dust-float {{ opacity: 0.45; }}
     }}
   </style>
@@ -297,9 +311,10 @@ def render_svg(b64_img: str, surface: str) -> str:
     <!-- 1. Photorealistic Mines of Moria Matte Painting Base -->
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"/>
 
-    <!-- 2. Pale Shaft of Cavern Light and Drifting Dust Motes -->
+    <!-- 2. Pale Shaft of Cavern Moonlight (slow cloud-passing shimmer) and Drifting Dust Motes -->
     <g id="cavern-light" style="mix-blend-mode:screen">
-      <polygon points="418,0 486,0 645,420 370,420" fill="url(#shaftGrad)" class="shaft-ray" filter="url(#blurSoft)"/>
+      <polygon points="418,0 486,0 655,440 365,440" fill="url(#shaftGrad)" class="shaft-ray" filter="url(#blurSoft)"/>
+      <polygon points="434,0 472,0 595,410 420,410" fill="url(#shaftGrad)" class="shaft-ray-2" filter="url(#blurGlow)"/>
       <g filter="url(#blurTight)">
         {dust_xml}
       </g>
@@ -311,10 +326,11 @@ def render_svg(b64_img: str, surface: str) -> str:
       <ellipse cx="442" cy="510" rx="110" ry="44" fill="url(#chasmMist)" class="mist-rise" style="animation-delay:-12s"/>
     </g>
 
-    <!-- 4. Shadow & Flame: Rare Balrog Underglow and Rising Embers Below the Bridge -->
+    <!-- 4. Shadow & Flame: Balrog Crimson-Orange Chasm Underglow and Rising Embers -->
     <g id="balrog-stir" class="balrog-cycle" mask="url(#underBridgeMask)" style="mix-blend-mode:screen">
-      <ellipse cx="615" cy="720" rx="260" ry="190" fill="url(#balrogDeepGlow)" class="flame-breath" filter="url(#blurSoft)"/>
-      <ellipse cx="438" cy="515" rx="125" ry="110" fill="url(#balrogFarGlow)" class="flame-breath" style="animation-delay:-1.6s" filter="url(#blurSoft)"/>
+      <ellipse cx="615" cy="705" rx="330" ry="245" fill="url(#balrogDeepGlow)" class="flame-breath" filter="url(#blurSoft)"/>
+      <ellipse cx="615" cy="730" rx="195" ry="130" fill="url(#balrogDeepGlow)" class="flame-breath" style="animation-delay:-1.2s" filter="url(#blurGlow)"/>
+      <ellipse cx="438" cy="508" rx="165" ry="145" fill="url(#balrogFarGlow)" class="flame-breath" style="animation-delay:-2.1s" filter="url(#blurSoft)"/>
       <g filter="url(#blurTight)">
         {embers_xml}
       </g>
