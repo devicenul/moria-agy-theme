@@ -23,24 +23,24 @@
     "cardBorderStrong": "#bed4f054"
   },
   "syntax": {
-    "comment": "#7d8b9e",
-    "punctuation": "#99a6b8",
-    "property": "#82bce6",
-    "deleted": "#f26d6b",
-    "inserted": "#74c994",
-    "tag": "#ff6e38",
-    "constant": "#f2b852",
-    "number": "#f59e56",
-    "string": "#8fd1a2",
-    "attrName": "#ebd086",
-    "builtin": "#76c4d4",
-    "operator": "#d49c6e",
+    "comment": "#8494a8",
+    "punctuation": "#9eb0c4",
+    "property": "#8ac6f2",
+    "deleted": "#f07178",
+    "inserted": "#78cca0",
+    "tag": "#ff7442",
+    "constant": "#f5c962",
+    "number": "#f2a866",
+    "string": "#88d4b0",
+    "attrName": "#ebd38a",
+    "builtin": "#82d8ec",
+    "operator": "#cfa47e",
     "variable": "#dfe6ee",
-    "attrValue": "#8fd1a2",
-    "keyword": "#c49eeb",
-    "function": "#f5914a",
-    "className": "#f2cb82",
-    "regex": "#e386a2"
+    "attrValue": "#88d4b0",
+    "keyword": "#aeb6f5",
+    "function": "#f29e61",
+    "className": "#f7d88b",
+    "regex": "#e08eb0"
   },
   "wallpapers": {
     "home": {
@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/moria-chat.svg",
       "rendering": "auto",
-      "opacity": 0.78
+      "opacity": 0.64
     }
   }
 }

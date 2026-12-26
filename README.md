@@ -15,7 +15,7 @@ A dark subterranean Antigravity UI theme set deep beneath the Misty Mountains in
 - **Animated Home & Chat Backdrops** (`<= 400 KiB` each, zero JS, full `prefers-reduced-motion` support):
   - **Shaft of Cavern Light:** A narrow beam of pale silver-blue light pouring down from a high cleft in the roof with tiny dust motes drifting lazily through the beam.
   - **Abyssal Chasm Mist:** Cool subterranean vapor curling slowly up from the bottomless gulf beneath the Bridge of Khazad-dûm.
-  - **Shadow & Flame (Bonus):** Once in a long while (`~66s` cycle), a deep fiery crimson-orange underglow and rising embers flare up from far below the Bridge — the Balrog stirring in the depths — before sinking back into darkness.
+  - **Shadow & Flame (Bonus):** Once in a long while (`67s` cycle), a deep fiery crimson-orange underglow, bridge-arch rim reflection, and rising embers flare up from far below the Bridge — the Balrog stirring in the depths — before sinking back into darkness (softened on Chat for calm readability).
 
 ## How to Install
 

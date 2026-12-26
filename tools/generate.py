@@ -47,24 +47,24 @@ THEME_DARK = {
         "cardBorderStrong": "#bed4f054",
     },
     "syntax": {
-        "comment": "#7d8b9e",
-        "punctuation": "#99a6b8",
-        "property": "#82bce6",
-        "deleted": "#f26d6b",
-        "inserted": "#74c994",
-        "tag": "#ff6e38",
-        "constant": "#f2b852",
-        "number": "#f59e56",
-        "string": "#8fd1a2",
-        "attrName": "#ebd086",
-        "builtin": "#76c4d4",
-        "operator": "#d49c6e",
+        "comment": "#8494a8",
+        "punctuation": "#9eb0c4",
+        "property": "#8ac6f2",
+        "deleted": "#f07178",
+        "inserted": "#78cca0",
+        "tag": "#ff7442",
+        "constant": "#f5c962",
+        "number": "#f2a866",
+        "string": "#88d4b0",
+        "attrName": "#ebd38a",
+        "builtin": "#82d8ec",
+        "operator": "#cfa47e",
         "variable": "#dfe6ee",
-        "attrValue": "#8fd1a2",
-        "keyword": "#c49eeb",
-        "function": "#f5914a",
-        "className": "#f2cb82",
-        "regex": "#e386a2",
+        "attrValue": "#88d4b0",
+        "keyword": "#aeb6f5",
+        "function": "#f29e61",
+        "className": "#f7d88b",
+        "regex": "#e08eb0",
     },
     "wallpapers": {
         "home": {
@@ -75,7 +75,7 @@ THEME_DARK = {
         "chat": {
             "src": "assets/moria-chat.svg",
             "rendering": "auto",
-            "opacity": 0.78,
+            "opacity": 0.64,
         },
     },
 }
@@ -114,9 +114,10 @@ def check_wcag(theme: dict) -> bool:
         ("warning / card", seeds["warning"], seeds["card"], 3.0),
         ("error / background", seeds["error"], seeds["background"], 3.0),
         ("error / card", seeds["error"], seeds["card"], 3.0),
-        ("syntax.comment / background", syntax["comment"], seeds["background"], 3.0),
-        ("syntax.comment / card", syntax["comment"], seeds["card"], 3.0),
     ]
+    for token, fg in syntax.items():
+        for bg_key in ("background", "card", "cardStrong"):
+            checks.append((f"syntax.{token} / {bg_key}", fg, seeds[bg_key], 4.5))
     print(f"WCAG 2.1 Contrast Check ({theme['id']}):")
     ok = True
     for name, fg, bg, req in checks:
@@ -128,50 +129,89 @@ def check_wcag(theme: dict) -> bool:
     return ok
 
 
-def build_dust_motes() -> str:
+def build_dust_motes(is_home: bool) -> str:
     """Tiny dust motes drifting lazily through the pale shaft of cavern light."""
     motes = [
-        (438, 125, 1.1, 14.5, -2.0), (468, 178, 0.9, 17.2, -6.1),
-        (492, 224, 1.2, 15.8, -10.4), (518, 276, 1.0, 19.0, -3.7),
-        (456, 252, 0.9, 16.4, -8.2), (542, 312, 1.1, 18.1, -12.6),
-        (482, 338, 0.9, 15.0, -5.3), (568, 365, 1.0, 20.4, -1.5),
-        (432, 198, 0.85, 16.9, -9.8), (508, 152, 1.0, 14.0, -4.4),
+        (438, 125, 1.1, 14.9, -2.1, "dust-a"), (468, 178, 0.9, 17.3, -6.4, "dust-b"),
+        (492, 224, 1.2, 15.7, -10.3, "dust-c"), (518, 276, 1.0, 19.1, -3.7, "dust-a"),
+        (456, 252, 0.9, 16.3, -8.2, "dust-b"), (542, 312, 1.1, 18.7, -12.6, "dust-c"),
+        (482, 338, 0.9, 15.1, -5.3, "dust-a"), (568, 365, 1.0, 21.1, -1.5, "dust-b"),
+        (432, 198, 0.85, 16.7, -9.8, "dust-c"), (508, 152, 1.0, 13.9, -4.4, "dust-a"),
     ]
+    selected = motes if is_home else motes[::2]
     return "\n      ".join(
-        f'<circle cx="{x}" cy="{y}" r="{r}" fill="#d6e8f8" class="dust-float" '
+        f'<circle cx="{x}" cy="{y}" r="{r}" fill="#d6e8f8" class="{cls}" '
         f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
-        for x, y, r, dur, delay in motes
+        for x, y, r, dur, delay, cls in selected
     )
 
 
-def build_balrog_embers() -> str:
+def build_balrog_embers(is_home: bool) -> str:
     """Bright fiery embers rising from the abyssal chasm when the Balrog stirs below."""
     embers = [
-        (525, 725, 1.8, 9.2, -1.0, "ember-a"),
-        (572, 740, 1.5, 10.8, -4.1, "ember-b"),
-        (618, 715, 2.0, 9.8, -2.4, "ember-a"),
-        (658, 736, 1.6, 11.4, -5.8, "ember-b"),
-        (705, 720, 1.8, 10.2, -3.2, "ember-a"),
-        (595, 690, 1.5, 8.8, -6.5, "ember-b"),
-        (438, 540, 1.4, 10.6, -4.7, "ember-b"),
-        (462, 526, 1.5, 9.5, -1.9, "ember-a"),
-        (418, 534, 1.3, 11.1, -7.2, "ember-a"),
+        (525, 725, 1.8, 9.7, -1.1, "ember-a"),
+        (572, 740, 1.5, 11.3, -4.1, "ember-b"),
+        (618, 715, 2.0, 10.1, -2.4, "ember-a"),
+        (658, 736, 1.6, 12.7, -5.8, "ember-b"),
+        (705, 720, 1.8, 10.7, -3.2, "ember-a"),
+        (595, 690, 1.5, 8.9, -6.5, "ember-b"),
+        (438, 540, 1.4, 10.9, -4.7, "ember-b"),
+        (462, 526, 1.5, 9.3, -1.9, "ember-a"),
+        (418, 534, 1.3, 11.9, -7.2, "ember-a"),
     ]
+    selected = embers if is_home else embers[::2]
     return "\n      ".join(
         f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ff9436" class="{cls}" '
         f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
-        for x, y, r, dur, delay, cls in embers
+        for x, y, r, dur, delay, cls in selected
+    )
+
+
+def build_water_drips(is_home: bool) -> str:
+    """Ultra-faint cavern water-drip glints catching the pale moonlight."""
+    drips = [
+        (476, 140, 23.0, -6.0, "drip-a"),
+        (536, 210, 31.0, -17.0, "drip-b"),
+    ]
+    selected = drips if is_home else drips[:1]
+    return "\n      ".join(
+        f'<g transform="translate({x},{y})">'
+        f'<ellipse cx="0" cy="0" rx="0.85" ry="3.2" fill="#d8ecff" class="{cls}" '
+        f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
+        f"</g>"
+        for x, y, dur, delay, cls in selected
     )
 
 
 def render_svg(b64_img: str, surface: str) -> str:
-    y_shift = -46 if surface == "home" else 0
-    dust_xml = build_dust_motes()
-    embers_xml = build_balrog_embers()
+    is_home = surface == "home"
+    y_shift = -46 if is_home else 0
+    dust_xml = build_dust_motes(is_home)
+    embers_xml = build_balrog_embers(is_home)
+    drips_xml = build_water_drips(is_home)
+
+    balrog_delay = "-38s" if is_home else "-5s"
+    b_p1, b_p2, b_p3, b_p4 = (0.94, 0.76, 1.00, 0.80) if is_home else (0.36, 0.30, 0.40, 0.32)
+    b_rm = 0.52 if is_home else 0.32
+
+    surface_grad = (
+        """    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0e12" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#0b0e12" stop-opacity="0.72"/>
+      <stop offset="84%" stop-color="#0b0e12" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#0b0e12" stop-opacity="1"/>
+    </linearGradient>"""
+        if is_home
+        else """    <radialGradient id="chatVignette" cx="50%" cy="48%" r="74%">
+      <stop offset="0%" stop-color="#0b0e12" stop-opacity="0.14"/>
+      <stop offset="70%" stop-color="#0b0e12" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#06080b" stop-opacity="0.54"/>
+    </radialGradient>"""
+    )
 
     extra_fade = (
         '<rect x="0" y="545" width="1344" height="211" fill="url(#homeBottomFade)"/>'
-        if surface == "home"
+        if is_home
         else '<rect x="0" y="0" width="1344" height="756" fill="url(#chatVignette)"/>'
     )
 
@@ -201,6 +241,11 @@ def render_svg(b64_img: str, surface: str) -> str:
       <stop offset="45%" stop-color="#96c2e8" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#5c82a8" stop-opacity="0"/>
     </linearGradient>
+    <radialGradient id="moonFloorGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#cfe8ff" stop-opacity="0.22"/>
+      <stop offset="52%" stop-color="#8ab8e0" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#5c82a8" stop-opacity="0"/>
+    </radialGradient>
 
     <!-- Abyssal Chasm Mist -->
     <radialGradient id="chasmMist" cx="50%" cy="50%" r="50%">
@@ -223,19 +268,16 @@ def render_svg(b64_img: str, surface: str) -> str:
       <stop offset="78%" stop-color="#8a1002" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="#3a0400" stop-opacity="0"/>
     </radialGradient>
-
-    <!-- Surface Fades -->
-    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#0b0e12" stop-opacity="0"/>
-      <stop offset="48%" stop-color="#0b0e12" stop-opacity="0.72"/>
-      <stop offset="84%" stop-color="#0b0e12" stop-opacity="0.98"/>
-      <stop offset="100%" stop-color="#0b0e12" stop-opacity="1"/>
+    <linearGradient id="bridgeRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff6b1a" stop-opacity="0"/>
+      <stop offset="26%" stop-color="#ff8a2b" stop-opacity="0.52"/>
+      <stop offset="56%" stop-color="#ffba4d" stop-opacity="0.68"/>
+      <stop offset="82%" stop-color="#ff5a14" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#c41804" stop-opacity="0"/>
     </linearGradient>
-    <radialGradient id="chatVignette" cx="50%" cy="48%" r="74%">
-      <stop offset="0%" stop-color="#0b0e12" stop-opacity="0.14"/>
-      <stop offset="70%" stop-color="#0b0e12" stop-opacity="0.24"/>
-      <stop offset="100%" stop-color="#06080b" stop-opacity="0.54"/>
-    </radialGradient>
+
+    <!-- Surface Fade -->
+{surface_grad}
   </defs>
 
   <style>
@@ -252,28 +294,56 @@ def render_svg(b64_img: str, surface: str) -> str:
       35% {{ opacity: 0.24; transform: translateX(-12px); }}
       68% {{ opacity: 0.90; transform: translateX(10px); }}
     }}
-    @keyframes dustFloat {{
-      0%, 100% {{ transform: translate(0px, 0px) scale(0.75); opacity: 0.16; }}
-      38% {{ transform: translate(12px, 18px) scale(1.1); opacity: 0.78; }}
-      72% {{ transform: translate(-8px, 34px) scale(0.9); opacity: 0.45; }}
+    @keyframes dustFloatA {{
+      0% {{ transform: translate(0px, 0px) scale(0.72); opacity: 0; }}
+      18% {{ opacity: 0.68; }}
+      46% {{ transform: translate(12px, 16px) scale(1.08); opacity: 0.78; }}
+      78% {{ transform: translate(-6px, 32px) scale(0.88); opacity: 0.42; }}
+      100% {{ transform: translate(4px, 44px) scale(0.68); opacity: 0; }}
+    }}
+    @keyframes dustFloatB {{
+      0% {{ transform: translate(0px, 0px) scale(0.68); opacity: 0; }}
+      20% {{ opacity: 0.62; }}
+      50% {{ transform: translate(-11px, 18px) scale(1.05); opacity: 0.72; }}
+      82% {{ transform: translate(7px, 34px) scale(0.84); opacity: 0.36; }}
+      100% {{ transform: translate(-3px, 46px) scale(0.64); opacity: 0; }}
+    }}
+    @keyframes dustFloatC {{
+      0% {{ transform: translate(0px, 0px) scale(0.75); opacity: 0; }}
+      16% {{ opacity: 0.65; }}
+      44% {{ transform: translate(8px, 14px) scale(1.12); opacity: 0.74; }}
+      76% {{ transform: translate(-10px, 28px) scale(0.90); opacity: 0.38; }}
+      100% {{ transform: translate(-4px, 40px) scale(0.70); opacity: 0; }}
     }}
     @keyframes mistRise {{
       0%, 100% {{ transform: translate(-18px, 8px); opacity: 0.42; }}
       50% {{ transform: translate(22px, -12px); opacity: 0.78; }}
     }}
-    .shaft-ray {{ transform-origin: 448px 0px; animation: shaftCloudPass 42s ease-in-out infinite; }}
-    .shaft-ray-2 {{ transform-origin: 452px 0px; animation: shaftCloudPass2 57s ease-in-out infinite -14s; }}
-    .dust-float {{ transform-box: fill-box; transform-origin: center; animation: dustFloat 16s ease-in-out infinite; }}
-    .mist-rise {{ animation: mistRise 28s ease-in-out infinite; }}
+    @keyframes waterDrip {{
+      0%, 84% {{ transform: translateY(0px) scaleY(0.6); opacity: 0; }}
+      87% {{ transform: translateY(12px) scaleY(1.0); opacity: 0.32; }}
+      94% {{ transform: translateY(118px) scaleY(1.55); opacity: 0.24; }}
+      98%, 100% {{ transform: translateY(152px) scaleY(0.8); opacity: 0; }}
+    }}
+    .shaft-ray {{ transform-origin: 448px 0px; animation: shaftCloudPass 43s ease-in-out infinite -11s; }}
+    .shaft-ray-2 {{ transform-origin: 452px 0px; animation: shaftCloudPass2 61s ease-in-out infinite -23s; }}
+    .moon-floor {{ animation: shaftCloudPass 43s ease-in-out infinite -11s; }}
+    .dust-a {{ transform-box: fill-box; transform-origin: center; animation: dustFloatA 16s ease-in-out infinite; }}
+    .dust-b {{ transform-box: fill-box; transform-origin: center; animation: dustFloatB 18s ease-in-out infinite; }}
+    .dust-c {{ transform-box: fill-box; transform-origin: center; animation: dustFloatC 17s ease-in-out infinite; }}
+    .mist-rise-1 {{ animation: mistRise 29s ease-in-out infinite -7s; }}
+    .mist-rise-2 {{ animation: mistRise 37s ease-in-out infinite -19s; }}
+    .drip-a {{ animation: waterDrip 23s ease-in infinite -6s; }}
+    .drip-b {{ animation: waterDrip 31s ease-in infinite -17s; }}
 
-    /* Balrog Stirring Below the Bridge of Khazad-dum (44s cycle, bold unmistakable crimson-orange glow) */
+    /* Balrog Stirring Below the Bridge of Khazad-dum (prime 67s cycle: dormant 0-45%, flaring 52-78%, receding by 88%) */
     @keyframes balrogCycle {{
-      0%, 18% {{ opacity: 0.12; }}
-      32% {{ opacity: 0.96; }}
-      46% {{ opacity: 0.74; }}
-      60% {{ opacity: 1.00; }}
-      76% {{ opacity: 0.82; }}
-      90%, 100% {{ opacity: 0.12; }}
+      0%, 45% {{ opacity: 0.08; }}
+      52% {{ opacity: {b_p1:.2f}; }}
+      60% {{ opacity: {b_p2:.2f}; }}
+      69% {{ opacity: {b_p3:.2f}; }}
+      78% {{ opacity: {b_p4:.2f}; }}
+      88%, 100% {{ opacity: 0.08; }}
     }}
     @keyframes flameBreath {{
       0%, 100% {{ transform: scale(0.94); }}
@@ -282,25 +352,31 @@ def render_svg(b64_img: str, surface: str) -> str:
     }}
     @keyframes emberRiseA {{
       0% {{ transform: translate(0px, 0px) scale(0.7); opacity: 0; }}
-      18% {{ opacity: 0.96; }}
-      82% {{ opacity: 0.56; }}
+      16% {{ opacity: 0.96; }}
+      40% {{ transform: translate(-18px, -68px) scale(0.58); }}
+      74% {{ transform: translate(6px, -134px) scale(0.42); opacity: 0.56; }}
       100% {{ transform: translate(-24px, -185px) scale(0.25); opacity: 0; }}
     }}
     @keyframes emberRiseB {{
       0% {{ transform: translate(0px, 0px) scale(0.6); opacity: 0; }}
-      20% {{ opacity: 0.90; }}
-      84% {{ opacity: 0.46; }}
+      18% {{ opacity: 0.90; }}
+      42% {{ transform: translate(16px, -60px) scale(0.54); }}
+      76% {{ transform: translate(-8px, -122px) scale(0.38); opacity: 0.46; }}
       100% {{ transform: translate(20px, -165px) scale(0.25); opacity: 0; }}
     }}
-    .balrog-cycle {{ animation: balrogCycle 44s ease-in-out infinite; }}
-    .flame-breath {{ transform-box: fill-box; transform-origin: center bottom; animation: flameBreath 3.8s ease-in-out infinite; }}
-    .ember-a {{ animation: emberRiseA 9.5s ease-out infinite; }}
-    .ember-b {{ animation: emberRiseB 11.0s ease-out infinite; }}
+    .balrog-cycle {{ animation: balrogCycle 67s ease-in-out infinite {balrog_delay}; }}
+    .flame-breath-1 {{ transform-box: fill-box; transform-origin: center bottom; animation: flameBreath 4.3s ease-in-out infinite -0.7s; }}
+    .flame-breath-2 {{ transform-box: fill-box; transform-origin: center bottom; animation: flameBreath 5.9s ease-in-out infinite -1.9s; }}
+    .flame-breath-3 {{ transform-box: fill-box; transform-origin: center bottom; animation: flameBreath 7.1s ease-in-out infinite -3.1s; }}
+    .ember-a {{ transform-box: fill-box; transform-origin: center; animation: emberRiseA 9.7s ease-out infinite; }}
+    .ember-b {{ transform-box: fill-box; transform-origin: center; animation: emberRiseB 11.3s ease-out infinite; }}
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
-      .balrog-cycle {{ opacity: 0.78; }}
-      .dust-float {{ opacity: 0.45; }}
+      .balrog-cycle {{ opacity: {b_rm:.2f}; }}
+      .dust-a, .dust-b, .dust-c {{ opacity: 0.42; }}
+      .drip-a, .drip-b {{ opacity: 0; }}
+      .ember-a, .ember-b {{ opacity: 0; }}
     }}
   </style>
 
@@ -311,29 +387,39 @@ def render_svg(b64_img: str, surface: str) -> str:
     <!-- 1. Photorealistic Mines of Moria Matte Painting Base -->
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"/>
 
-    <!-- 2. Pale Shaft of Cavern Moonlight (slow cloud-passing shimmer) and Drifting Dust Motes -->
+    <!-- 2. Pale Shaft of Cavern Moonlight, Floor-Bounce Pool, Dust Motes & Water-Drip Glints -->
     <g id="cavern-light" style="mix-blend-mode:screen">
       <polygon points="418,0 486,0 655,440 365,440" fill="url(#shaftGrad)" class="shaft-ray" filter="url(#blurSoft)"/>
       <polygon points="434,0 472,0 595,410 420,410" fill="url(#shaftGrad)" class="shaft-ray-2" filter="url(#blurGlow)"/>
+      <ellipse cx="512" cy="436" rx="150" ry="26" fill="url(#moonFloorGrad)" class="moon-floor"/>
       <g filter="url(#blurTight)">
         {dust_xml}
       </g>
+      <g id="cavern-drips">
+        {drips_xml}
+      </g>
     </g>
 
-    <!-- 3. Cool Subterranean Chasm Mist -->
-    <g id="chasm-mist" style="mix-blend-mode:screen" filter="url(#blurSoft)">
-      <ellipse cx="595" cy="690" rx="220" ry="64" fill="url(#chasmMist)" class="mist-rise"/>
-      <ellipse cx="442" cy="510" rx="110" ry="44" fill="url(#chasmMist)" class="mist-rise" style="animation-delay:-12s"/>
+    <!-- 3. Cool Subterranean Chasm Mist (soft radial gradient, no redundant blurSoft) -->
+    <g id="chasm-mist" style="mix-blend-mode:screen">
+      <ellipse cx="595" cy="690" rx="220" ry="64" fill="url(#chasmMist)" class="mist-rise-1"/>
+      <ellipse cx="442" cy="510" rx="110" ry="44" fill="url(#chasmMist)" class="mist-rise-2"/>
     </g>
 
     <!-- 4. Shadow & Flame: Balrog Crimson-Orange Chasm Underglow and Rising Embers -->
     <g id="balrog-stir" class="balrog-cycle" mask="url(#underBridgeMask)" style="mix-blend-mode:screen">
-      <ellipse cx="615" cy="705" rx="330" ry="245" fill="url(#balrogDeepGlow)" class="flame-breath" filter="url(#blurSoft)"/>
-      <ellipse cx="615" cy="730" rx="195" ry="130" fill="url(#balrogDeepGlow)" class="flame-breath" style="animation-delay:-1.2s" filter="url(#blurGlow)"/>
-      <ellipse cx="438" cy="508" rx="165" ry="145" fill="url(#balrogFarGlow)" class="flame-breath" style="animation-delay:-2.1s" filter="url(#blurSoft)"/>
+      <ellipse cx="615" cy="705" rx="330" ry="245" fill="url(#balrogDeepGlow)" class="flame-breath-1"/>
+      <ellipse cx="615" cy="730" rx="195" ry="130" fill="url(#balrogDeepGlow)" class="flame-breath-2"/>
+      <ellipse cx="438" cy="508" rx="165" ry="145" fill="url(#balrogFarGlow)" class="flame-breath-3"/>
       <g filter="url(#blurTight)">
         {embers_xml}
       </g>
+    </g>
+
+    <!-- 4b. Warm Under-Arch Bridge Rim Reflection (synced to Balrog stir) -->
+    <g id="bridge-rim" class="balrog-cycle" style="mix-blend-mode:screen">
+      <path d="M 476 664 Q 588 566 742 534 Q 842 512 965 538"
+            fill="none" stroke="url(#bridgeRimGrad)" stroke-width="5.5" stroke-linecap="round" filter="url(#blurGlow)"/>
     </g>
   </g>
 
