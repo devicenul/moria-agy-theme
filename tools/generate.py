@@ -130,19 +130,25 @@ def check_wcag(theme: dict) -> bool:
 
 
 def build_dust_motes(is_home: bool) -> str:
-    """Tiny dust motes drifting lazily through the pale shaft of cavern light."""
+    """Beam-aware dust motes that brighten subtly through the moonbeam core and dim toward shadow edges."""
     motes = [
-        (438, 125, 1.1, 14.9, -2.1, "dust-a"), (468, 178, 0.9, 17.3, -6.4, "dust-b"),
-        (492, 224, 1.2, 15.7, -10.3, "dust-c"), (518, 276, 1.0, 19.1, -3.7, "dust-a"),
-        (456, 252, 0.9, 16.3, -8.2, "dust-b"), (542, 312, 1.1, 18.7, -12.6, "dust-c"),
-        (482, 338, 0.9, 15.1, -5.3, "dust-a"), (568, 365, 1.0, 21.1, -1.5, "dust-b"),
-        (432, 198, 0.85, 16.7, -9.8, "dust-c"), (508, 152, 1.0, 13.9, -4.4, "dust-a"),
+        # (x, y, r, dur, delay, cls, fill)
+        (454, 125, 1.15, 14.9, -2.1, "dust-core-a", "#eef7ff"),
+        (476, 178, 0.95, 17.3, -6.4, "dust-core-b", "#e8f4ff"),
+        (490, 224, 1.25, 15.7, -10.3, "dust-core-a", "#eef7ff"),
+        (506, 276, 1.05, 19.1, -3.7, "dust-core-b", "#e8f4ff"),
+        (444, 252, 0.90, 16.3, -8.2, "dust-edge-a", "#bcd8f0"),
+        (548, 312, 1.05, 18.7, -12.6, "dust-edge-b", "#bcd8f0"),
+        (492, 338, 1.00, 15.1, -5.3, "dust-core-a", "#eef7ff"),
+        (574, 365, 0.95, 21.1, -1.5, "dust-edge-b", "#b6d2ec"),
+        (424, 198, 0.85, 16.7, -9.8, "dust-edge-a", "#b6d2ec"),
+        (482, 152, 1.05, 13.9, -4.4, "dust-core-b", "#eef7ff"),
     ]
     selected = motes if is_home else motes[::2]
     return "\n      ".join(
-        f'<circle cx="{x}" cy="{y}" r="{r}" fill="#d6e8f8" class="{cls}" '
+        f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" class="{cls}" '
         f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
-        for x, y, r, dur, delay, cls in selected
+        for x, y, r, dur, delay, cls, fill in selected
     )
 
 
@@ -235,6 +241,22 @@ def render_svg(b64_img: str, surface: str) -> str:
             fill="#000000" opacity="0.88" filter="url(#blurTight)"/>
     </mask>
 
+    <!-- Cloud-Shadow Occlusion Mask for the Cavern Moonlight Shaft (two coprime 41s & 67s drift layers) -->
+    <radialGradient id="cloudShadowMaskGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0.74"/>
+      <stop offset="52%" stop-color="#000000" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="shaftCloudMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="756">
+      <rect x="0" y="0" width="1344" height="756" fill="#ffffff"/>
+      <g class="cloud-occlude-1">
+        <ellipse cx="480" cy="230" rx="145" ry="270" transform="rotate(-16 480 230)" fill="url(#cloudShadowMaskGrad)"/>
+      </g>
+      <g class="cloud-occlude-2">
+        <ellipse cx="515" cy="250" rx="115" ry="250" transform="rotate(-14 515 250)" fill="url(#cloudShadowMaskGrad)"/>
+      </g>
+    </mask>
+
     <!-- Cavern Moonlight Shaft (dims and shifts subtly as unseen clouds pass above the roof cleft) -->
     <linearGradient id="shaftGrad" x1="25%" y1="0%" x2="72%" y2="100%">
       <stop offset="0%" stop-color="#dcf0ff" stop-opacity="0.38"/>
@@ -242,12 +264,17 @@ def render_svg(b64_img: str, surface: str) -> str:
       <stop offset="100%" stop-color="#5c82a8" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="moonFloorGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#cfe8ff" stop-opacity="0.22"/>
-      <stop offset="52%" stop-color="#8ab8e0" stop-opacity="0.09"/>
+      <stop offset="0%" stop-color="#cfe8ff" stop-opacity="0.24"/>
+      <stop offset="52%" stop-color="#8ab8e0" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#5c82a8" stop-opacity="0"/>
     </radialGradient>
 
-    <!-- Abyssal Chasm Mist -->
+    <!-- Distant Abyss Depth-Plane Mist & Foreground Chasm Mist -->
+    <radialGradient id="farChasmMist" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#607c9c" stop-opacity="0.14"/>
+      <stop offset="58%" stop-color="#3c526b" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#1b2634" stop-opacity="0"/>
+    </radialGradient>
     <radialGradient id="chasmMist" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#6e8ba8" stop-opacity="0.20"/>
       <stop offset="65%" stop-color="#485e75" stop-opacity="0.08"/>
@@ -281,39 +308,64 @@ def render_svg(b64_img: str, surface: str) -> str:
   </defs>
 
   <style>
-    /* Cavern Moonlight Shaft (subtle slow cloud-passing drift + dimming) and Dust Motes */
+    /* Cavern Moonlight Shaft (cloud-shadow occlusion + subtle drift) and Beam-Aware Dust Motes */
+    @keyframes cloudOcclude1 {{
+      0% {{ transform: translateX(-280px); opacity: 0; }}
+      14% {{ opacity: 0.92; }}
+      52% {{ transform: translateX(25px); opacity: 0.96; }}
+      86% {{ opacity: 0.88; }}
+      100% {{ transform: translateX(310px); opacity: 0; }}
+    }}
+    @keyframes cloudOcclude2 {{
+      0% {{ transform: translateX(290px); opacity: 0; }}
+      16% {{ opacity: 0.82; }}
+      54% {{ transform: translateX(-18px); opacity: 0.88; }}
+      84% {{ opacity: 0.78; }}
+      100% {{ transform: translateX(-300px); opacity: 0; }}
+    }}
     @keyframes shaftCloudPass {{
       0%, 100% {{ opacity: 0.94; transform: translateX(0px) skewX(0deg); }}
-      24% {{ opacity: 0.36; transform: translateX(10px) skewX(1.2deg); }}
-      38% {{ opacity: 0.22; transform: translateX(14px) skewX(1.6deg); }}
-      58% {{ opacity: 0.88; transform: translateX(4px) skewX(0.4deg); }}
-      78% {{ opacity: 0.54; transform: translateX(-8px) skewX(-0.9deg); }}
+      24% {{ opacity: 0.56; transform: translateX(10px) skewX(1.1deg); }}
+      38% {{ opacity: 0.44; transform: translateX(14px) skewX(1.5deg); }}
+      58% {{ opacity: 0.90; transform: translateX(4px) skewX(0.4deg); }}
+      78% {{ opacity: 0.68; transform: translateX(-8px) skewX(-0.9deg); }}
     }}
     @keyframes shaftCloudPass2 {{
-      0%, 100% {{ opacity: 0.72; transform: translateX(0px); }}
-      35% {{ opacity: 0.24; transform: translateX(-12px); }}
-      68% {{ opacity: 0.90; transform: translateX(10px); }}
+      0%, 100% {{ opacity: 0.78; transform: translateX(0px); }}
+      35% {{ opacity: 0.40; transform: translateX(-12px); }}
+      68% {{ opacity: 0.92; transform: translateX(10px); }}
     }}
-    @keyframes dustFloatA {{
-      0% {{ transform: translate(0px, 0px) scale(0.72); opacity: 0; }}
-      18% {{ opacity: 0.68; }}
-      46% {{ transform: translate(12px, 16px) scale(1.08); opacity: 0.78; }}
-      78% {{ transform: translate(-6px, 32px) scale(0.88); opacity: 0.42; }}
-      100% {{ transform: translate(4px, 44px) scale(0.68); opacity: 0; }}
+    @keyframes dustCoreA {{
+      0% {{ transform: translate(-18px, 0px) scale(0.68); opacity: 0; }}
+      16% {{ opacity: 0.24; }}
+      48% {{ transform: translate(2px, 18px) scale(1.18); opacity: 0.94; }}
+      78% {{ transform: translate(22px, 34px) scale(0.80); opacity: 0.28; }}
+      100% {{ transform: translate(32px, 46px) scale(0.62); opacity: 0; }}
     }}
-    @keyframes dustFloatB {{
-      0% {{ transform: translate(0px, 0px) scale(0.68); opacity: 0; }}
-      20% {{ opacity: 0.62; }}
-      50% {{ transform: translate(-11px, 18px) scale(1.05); opacity: 0.72; }}
-      82% {{ transform: translate(7px, 34px) scale(0.84); opacity: 0.36; }}
-      100% {{ transform: translate(-3px, 46px) scale(0.64); opacity: 0; }}
+    @keyframes dustCoreB {{
+      0% {{ transform: translate(18px, 0px) scale(0.66); opacity: 0; }}
+      18% {{ opacity: 0.22; }}
+      50% {{ transform: translate(-2px, 20px) scale(1.16); opacity: 0.90; }}
+      80% {{ transform: translate(-20px, 36px) scale(0.78); opacity: 0.26; }}
+      100% {{ transform: translate(-30px, 48px) scale(0.60); opacity: 0; }}
     }}
-    @keyframes dustFloatC {{
-      0% {{ transform: translate(0px, 0px) scale(0.75); opacity: 0; }}
-      16% {{ opacity: 0.65; }}
-      44% {{ transform: translate(8px, 14px) scale(1.12); opacity: 0.74; }}
-      76% {{ transform: translate(-10px, 28px) scale(0.90); opacity: 0.38; }}
-      100% {{ transform: translate(-4px, 40px) scale(0.70); opacity: 0; }}
+    @keyframes dustEdgeA {{
+      0% {{ transform: translate(0px, 0px) scale(0.65); opacity: 0; }}
+      22% {{ opacity: 0.42; }}
+      54% {{ transform: translate(14px, 18px) scale(0.96); opacity: 0.56; }}
+      82% {{ transform: translate(4px, 32px) scale(0.76); opacity: 0.20; }}
+      100% {{ transform: translate(-6px, 42px) scale(0.60); opacity: 0; }}
+    }}
+    @keyframes dustEdgeB {{
+      0% {{ transform: translate(0px, 0px) scale(0.65); opacity: 0; }}
+      20% {{ opacity: 0.38; }}
+      52% {{ transform: translate(-14px, 16px) scale(0.94); opacity: 0.52; }}
+      80% {{ transform: translate(-4px, 30px) scale(0.74); opacity: 0.18; }}
+      100% {{ transform: translate(8px, 42px) scale(0.58); opacity: 0; }}
+    }}
+    @keyframes farMistDrift {{
+      0%, 100% {{ transform: translate(-26px, 4px); opacity: 0.42; }}
+      50% {{ transform: translate(30px, -6px); opacity: 0.82; }}
     }}
     @keyframes mistRise {{
       0%, 100% {{ transform: translate(-18px, 8px); opacity: 0.42; }}
@@ -325,12 +377,16 @@ def render_svg(b64_img: str, surface: str) -> str:
       94% {{ transform: translateY(118px) scaleY(1.55); opacity: 0.24; }}
       98%, 100% {{ transform: translateY(152px) scaleY(0.8); opacity: 0; }}
     }}
+    .cloud-occlude-1 {{ animation: cloudOcclude1 41s ease-in-out infinite -13s; }}
+    .cloud-occlude-2 {{ animation: cloudOcclude2 67s ease-in-out infinite -29s; }}
     .shaft-ray {{ transform-origin: 448px 0px; animation: shaftCloudPass 43s ease-in-out infinite -11s; }}
     .shaft-ray-2 {{ transform-origin: 452px 0px; animation: shaftCloudPass2 61s ease-in-out infinite -23s; }}
     .moon-floor {{ animation: shaftCloudPass 43s ease-in-out infinite -11s; }}
-    .dust-a {{ transform-box: fill-box; transform-origin: center; animation: dustFloatA 16s ease-in-out infinite; }}
-    .dust-b {{ transform-box: fill-box; transform-origin: center; animation: dustFloatB 18s ease-in-out infinite; }}
-    .dust-c {{ transform-box: fill-box; transform-origin: center; animation: dustFloatC 17s ease-in-out infinite; }}
+    .dust-core-a {{ transform-box: fill-box; transform-origin: center; animation: dustCoreA 16s ease-in-out infinite; }}
+    .dust-core-b {{ transform-box: fill-box; transform-origin: center; animation: dustCoreB 18s ease-in-out infinite; }}
+    .dust-edge-a {{ transform-box: fill-box; transform-origin: center; animation: dustEdgeA 17s ease-in-out infinite; }}
+    .dust-edge-b {{ transform-box: fill-box; transform-origin: center; animation: dustEdgeB 19s ease-in-out infinite; }}
+    .far-mist-drift {{ animation: farMistDrift 47s ease-in-out infinite -19s; }}
     .mist-rise-1 {{ animation: mistRise 29s ease-in-out infinite -7s; }}
     .mist-rise-2 {{ animation: mistRise 37s ease-in-out infinite -19s; }}
     .drip-a {{ animation: waterDrip 23s ease-in infinite -6s; }}
@@ -373,8 +429,12 @@ def render_svg(b64_img: str, surface: str) -> str:
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
+      .cloud-occlude-1 {{ transform: translateX(-220px); opacity: 0.32; }}
+      .cloud-occlude-2 {{ transform: translateX(240px); opacity: 0.24; }}
       .balrog-cycle {{ opacity: {b_rm:.2f}; }}
-      .dust-a, .dust-b, .dust-c {{ opacity: 0.42; }}
+      .dust-core-a, .dust-core-b {{ opacity: 0.56; }}
+      .dust-edge-a, .dust-edge-b {{ opacity: 0.28; }}
+      .far-mist-drift {{ opacity: 0.52; transform: none; }}
       .drip-a, .drip-b {{ opacity: 0; }}
       .ember-a, .ember-b {{ opacity: 0; }}
     }}
@@ -387,13 +447,21 @@ def render_svg(b64_img: str, surface: str) -> str:
     <!-- 1. Photorealistic Mines of Moria Matte Painting Base -->
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"/>
 
-    <!-- 2. Pale Shaft of Cavern Moonlight, Floor-Bounce Pool, Dust Motes & Water-Drip Glints -->
+    <!-- 1b. Distant Abyss Depth Plane: Slow-Drifting Secondary Mist Veil in the Far Background Columns -->
+    <g id="far-chasm-mist" style="mix-blend-mode:screen">
+      <ellipse cx="780" cy="395" rx="340" ry="74" fill="url(#farChasmMist)" class="far-mist-drift"/>
+      <ellipse cx="320" cy="375" rx="260" ry="62" fill="url(#farChasmMist)" class="far-mist-drift" style="animation-delay:-37s"/>
+    </g>
+
+    <!-- 2. Cloud-Occluded Pale Shaft of Cavern Moonlight, Floor-Bounce Pool, Beam-Aware Dust Motes & Water-Drip Glints -->
     <g id="cavern-light" style="mix-blend-mode:screen">
-      <polygon points="418,0 486,0 655,440 365,440" fill="url(#shaftGrad)" class="shaft-ray" filter="url(#blurSoft)"/>
-      <polygon points="434,0 472,0 595,410 420,410" fill="url(#shaftGrad)" class="shaft-ray-2" filter="url(#blurGlow)"/>
-      <ellipse cx="512" cy="436" rx="150" ry="26" fill="url(#moonFloorGrad)" class="moon-floor"/>
-      <g filter="url(#blurTight)">
-        {dust_xml}
+      <g mask="url(#shaftCloudMask)">
+        <polygon points="418,0 486,0 655,440 365,440" fill="url(#shaftGrad)" class="shaft-ray" filter="url(#blurSoft)"/>
+        <polygon points="434,0 472,0 595,410 420,410" fill="url(#shaftGrad)" class="shaft-ray-2" filter="url(#blurGlow)"/>
+        <ellipse cx="512" cy="436" rx="150" ry="26" fill="url(#moonFloorGrad)" class="moon-floor"/>
+        <g filter="url(#blurTight)">
+          {dust_xml}
+        </g>
       </g>
       <g id="cavern-drips">
         {drips_xml}
