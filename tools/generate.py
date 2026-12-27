@@ -75,7 +75,7 @@ THEME_DARK = {
         "chat": {
             "src": "assets/moria-chat.svg",
             "rendering": "auto",
-            "opacity": 0.64,
+            "opacity": 0.72,
         },
     },
 }
@@ -130,63 +130,69 @@ def check_wcag(theme: dict) -> bool:
 
 
 def build_dust_motes(is_home: bool) -> str:
-    """Beam-aware dust motes that brighten subtly through the moonbeam core and dim toward shadow edges."""
+    """Beam-aware dust motes with pre-softened radial halos (no per-frame group blur)."""
     motes = [
-        # (x, y, r, dur, delay, cls, fill)
-        (454, 125, 1.15, 14.9, -2.1, "dust-core-a", "#eef7ff"),
-        (476, 178, 0.95, 17.3, -6.4, "dust-core-b", "#e8f4ff"),
-        (490, 224, 1.25, 15.7, -10.3, "dust-core-a", "#eef7ff"),
-        (506, 276, 1.05, 19.1, -3.7, "dust-core-b", "#e8f4ff"),
-        (444, 252, 0.90, 16.3, -8.2, "dust-edge-a", "#bcd8f0"),
-        (548, 312, 1.05, 18.7, -12.6, "dust-edge-b", "#bcd8f0"),
-        (492, 338, 1.00, 15.1, -5.3, "dust-core-a", "#eef7ff"),
-        (574, 365, 0.95, 21.1, -1.5, "dust-edge-b", "#b6d2ec"),
-        (424, 198, 0.85, 16.7, -9.8, "dust-edge-a", "#b6d2ec"),
-        (482, 152, 1.05, 13.9, -4.4, "dust-core-b", "#eef7ff"),
+        # (x, y, core_r, halo_r, dur, delay, cls, fill)
+        (454, 125, 0.95, 2.4, 14.9, -2.1, "dust-core-a", "#eef7ff"),
+        (476, 178, 0.85, 2.2, 17.3, -6.4, "dust-core-b", "#e8f4ff"),
+        (490, 224, 1.00, 2.5, 15.7, -10.3, "dust-core-a", "#eef7ff"),
+        (506, 276, 0.90, 2.3, 19.1, -3.7, "dust-core-b", "#e8f4ff"),
+        (444, 252, 0.80, 2.1, 16.3, -8.2, "dust-edge-a", "#bcd8f0"),
+        (548, 312, 0.90, 2.2, 18.7, -12.6, "dust-edge-b", "#bcd8f0"),
+        (492, 338, 0.85, 2.2, 15.1, -5.3, "dust-core-a", "#eef7ff"),
+        (574, 365, 0.85, 2.1, 21.1, -1.5, "dust-edge-b", "#b6d2ec"),
+        (424, 198, 0.80, 2.0, 16.7, -9.8, "dust-edge-a", "#b6d2ec"),
+        (482, 152, 0.90, 2.3, 13.9, -4.4, "dust-core-b", "#eef7ff"),
     ]
     selected = motes if is_home else motes[::2]
     return "\n      ".join(
-        f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" class="{cls}" '
-        f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
-        for x, y, r, dur, delay, cls, fill in selected
+        f'<g class="{cls}" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">'
+        f'<circle cx="{x}" cy="{y}" r="{halo_r}" fill="url(#dustHalo)"/>'
+        f'<circle cx="{x}" cy="{y}" r="{core_r}" fill="{fill}" opacity="0.9"/>'
+        f"</g>"
+        for x, y, core_r, halo_r, dur, delay, cls, fill in selected
     )
 
 
 def build_balrog_embers(is_home: bool) -> str:
-    """Bright fiery embers rising from the abyssal chasm when the Balrog stirs below."""
+    """Soft-haloed fiery embers rising from the abyssal chasm when the Balrog stirs below."""
     embers = [
-        (525, 725, 1.8, 9.7, -1.1, "ember-a"),
-        (572, 740, 1.5, 11.3, -4.1, "ember-b"),
-        (618, 715, 2.0, 10.1, -2.4, "ember-a"),
-        (658, 736, 1.6, 12.7, -5.8, "ember-b"),
-        (705, 720, 1.8, 10.7, -3.2, "ember-a"),
-        (595, 690, 1.5, 8.9, -6.5, "ember-b"),
-        (438, 540, 1.4, 10.9, -4.7, "ember-b"),
-        (462, 526, 1.5, 9.3, -1.9, "ember-a"),
-        (418, 534, 1.3, 11.9, -7.2, "ember-a"),
+        (525, 725, 3.2, 9.7, -1.1, "ember-a"),
+        (572, 740, 2.7, 11.3, -4.1, "ember-b"),
+        (618, 715, 3.5, 10.1, -2.4, "ember-a"),
+        (658, 736, 2.9, 12.7, -5.8, "ember-b"),
+        (705, 720, 3.2, 10.7, -3.2, "ember-a"),
+        (595, 690, 2.7, 8.9, -6.5, "ember-b"),
+        (438, 540, 2.5, 10.9, -4.7, "ember-b"),
+        (462, 526, 2.6, 9.3, -1.9, "ember-a"),
+        (418, 534, 2.3, 11.9, -7.2, "ember-a"),
     ]
     selected = embers if is_home else embers[::2]
     return "\n      ".join(
-        f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ff9436" class="{cls}" '
+        f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#emberGlow)" class="{cls}" '
         f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
         for x, y, r, dur, delay, cls in selected
     )
 
 
 def build_water_drips(is_home: bool) -> str:
-    """Ultra-faint cavern water-drip glints catching the pale moonlight."""
+    """Ultra-faint cavern water-drip glints falling from the roof-cleft rock."""
     drips = [
-        (476, 140, 23.0, -6.0, "drip-a"),
-        (536, 210, 31.0, -17.0, "drip-b"),
+        (404, 62, 23.0, -6.0, "drip-a"),
+        (470, 48, 31.0, -17.0, "drip-b"),
     ]
-    selected = drips if is_home else drips[:1]
-    return "\n      ".join(
+    drips_calm = "" if is_home else ' class="calm-hide"'
+    inner = "\n        ".join(
         f'<g transform="translate({x},{y})">'
         f'<ellipse cx="0" cy="0" rx="0.85" ry="3.2" fill="#d8ecff" class="{cls}" '
         f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
         f"</g>"
-        for x, y, dur, delay, cls in selected
+        for x, y, dur, delay, cls in drips
     )
+    return f"""
+      <g id="cavern-drips"{drips_calm}>
+        {inner}
+      </g>"""
 
 
 def render_svg(b64_img: str, surface: str) -> str:
@@ -197,9 +203,8 @@ def render_svg(b64_img: str, surface: str) -> str:
     drips_xml = build_water_drips(is_home)
 
     balrog_delay = "-6s" if is_home else "-5s"
-    b_p1, b_p2, b_p3, b_p4 = (0.94, 0.76, 1.00, 0.80) if is_home else (0.64, 0.54, 0.72, 0.58)
-    b_rm = 0.52 if is_home else 0.46
-    drips_calm = '' if is_home else ' class="calm-hide"'
+    b_p1, b_p2, b_p3, b_p4 = (0.72, 0.60, 0.80, 0.64) if is_home else (0.64, 0.54, 0.72, 0.58)
+    b_rm = 0.50 if is_home else 0.44
 
     dust_b_kf = (
         """    @keyframes dustCoreB {
@@ -227,16 +232,25 @@ def render_svg(b64_img: str, surface: str) -> str:
         if is_home
         else ""
     )
-    drip_b_cls = "    .drip-b { animation: waterDrip 31s ease-in infinite -17s; }\n" if is_home else ""
+    drip_kf = """    @keyframes waterDrip {
+      0%, 84% { transform: translateY(0px) scaleY(0.6); opacity: 0; }
+      87% { transform: translateY(12px) scaleY(1.0); opacity: 0.32; }
+      94% { transform: translateY(118px) scaleY(1.55); opacity: 0.24; }
+      98%, 100% { transform: translateY(152px) scaleY(0.8); opacity: 0; }
+    }
+"""
+    drip_cls = """    .drip-a { animation: waterDrip 23s ease-in infinite -6s; }
+    .drip-b { animation: waterDrip 31s ease-in infinite -17s; }
+"""
     dust_core_rm = ".dust-core-a, .dust-core-b" if is_home else ".dust-core-a"
     dust_edge_rm = ".dust-edge-a, .dust-edge-b" if is_home else ".dust-edge-a"
-    drip_rm = ".drip-a, .drip-b" if is_home else ".drip-a"
+    drip_rm_rule = "      .drip-a, .drip-b { opacity: 0; }\n"
 
     surface_grad = (
         """    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#0b0e12" stop-opacity="0"/>
-      <stop offset="48%" stop-color="#0b0e12" stop-opacity="0.72"/>
-      <stop offset="84%" stop-color="#0b0e12" stop-opacity="0.98"/>
+      <stop offset="44%" stop-color="#0b0e12" stop-opacity="0.72"/>
+      <stop offset="78%" stop-color="#0b0e12" stop-opacity="1"/>
       <stop offset="100%" stop-color="#0b0e12" stop-opacity="1"/>
     </linearGradient>"""
         if is_home
@@ -247,6 +261,7 @@ def render_svg(b64_img: str, surface: str) -> str:
     </radialGradient>"""
     )
 
+    extra_fade_comment = "Home bottom fade" if is_home else "Chat surface vignette"
     extra_fade = (
         '<rect x="0" y="545" width="1344" height="211" fill="url(#homeBottomFade)"/>'
         if is_home
@@ -261,16 +276,16 @@ def render_svg(b64_img: str, surface: str) -> str:
     <filter id="blurGlow" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="7"/>
     </filter>
-    <filter id="blurTight" x="-100%" y="-100%" width="300%" height="300%">
-      <feGaussianBlur stdDeviation="1.4"/>
+    <filter id="maskFeather" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8"/>
     </filter>
 
-    <!-- Under-Bridge Mask: protects the foreground Bridge of Khazad-dum stonework
-         so the Balrog's abyssal crimson glow rises cleanly from the chasm beneath it -->
+    <!-- Under-Bridge Mask: protects the foreground left walkway, abutment, and Bridge of Khazad-dum
+         stonework so the Balrog's abyssal crimson glow rises organically from the chasm and far doorway -->
     <mask id="underBridgeMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="756">
       <rect x="0" y="0" width="1344" height="756" fill="#ffffff"/>
-      <path d="M 350 560 L 455 545 Q 660 462 855 480 L 1060 510 L 1040 555 Q 840 515 740 538 Q 585 572 470 675 L 350 660 Z"
-            fill="#000000" opacity="0.88" filter="url(#blurTight)"/>
+      <path d="M 0 515 L 365 515 L 405 538 L 455 540 Q 660 462 855 480 L 1120 510 L 1120 665 L 980 635 Q 890 520 755 520 Q 595 545 470 675 L 465 756 L 0 756 Z"
+            fill="#000000" opacity="0.92" filter="url(#maskFeather)"/>
     </mask>
 
     <!-- Cavern Moonlight Shaft (dims and shifts subtly as unseen clouds pass above the roof cleft) -->
@@ -280,9 +295,18 @@ def render_svg(b64_img: str, surface: str) -> str:
       <stop offset="100%" stop-color="#5c82a8" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="moonFloorGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#cfe8ff" stop-opacity="0.24"/>
-      <stop offset="52%" stop-color="#8ab8e0" stop-opacity="0.10"/>
+      <stop offset="0%" stop-color="#cfe8ff" stop-opacity="0.30"/>
+      <stop offset="52%" stop-color="#8ab8e0" stop-opacity="0.12"/>
       <stop offset="100%" stop-color="#5c82a8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dustHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e8f4ff" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#e8f4ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="emberGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffcf70" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#ff7a1f" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#ff4810" stop-opacity="0"/>
     </radialGradient>
 
     <!-- Distant Abyss Depth-Plane Mist & Foreground Chasm Mist -->
@@ -306,16 +330,16 @@ def render_svg(b64_img: str, surface: str) -> str:
       <stop offset="100%" stop-color="#2e0200" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="balrogFarGlow" cx="50%" cy="66%" r="52%">
-      <stop offset="0%" stop-color="#ff8c28" stop-opacity="0.92"/>
-      <stop offset="42%" stop-color="#e62c06" stop-opacity="0.58"/>
-      <stop offset="78%" stop-color="#8a1002" stop-opacity="0.22"/>
+      <stop offset="0%" stop-color="#ff8c28" stop-opacity="0.55"/>
+      <stop offset="42%" stop-color="#e62c06" stop-opacity="0.34"/>
+      <stop offset="78%" stop-color="#8a1002" stop-opacity="0.12"/>
       <stop offset="100%" stop-color="#3a0400" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="bridgeRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#ff6b1a" stop-opacity="0"/>
       <stop offset="26%" stop-color="#ff8a2b" stop-opacity="0.52"/>
       <stop offset="56%" stop-color="#ffba4d" stop-opacity="0.68"/>
-      <stop offset="82%" stop-color="#ff5a14" stop-opacity="0.38"/>
+      <stop offset="82%" stop-color="#ff5a14" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="#c41804" stop-opacity="0"/>
     </linearGradient>
 
@@ -324,18 +348,25 @@ def render_svg(b64_img: str, surface: str) -> str:
   </defs>
 
   <style>
-    /* Cavern Moonlight Shaft (cloud-passing shimmer + subtle drift) and Beam-Aware Dust Motes */
+    /* Cavern Moonlight Shaft (cloud-passing shimmer + gentle translation, no skew re-blur) */
     @keyframes shaftCloudPass {{
-      0%, 100% {{ opacity: 0.96; transform: translateX(0px) skewX(0deg); }}
-      28% {{ opacity: 0.62; transform: translateX(10px) skewX(1.0deg); }}
-      44% {{ opacity: 0.52; transform: translateX(14px) skewX(1.4deg); }}
-      66% {{ opacity: 0.92; transform: translateX(4px) skewX(0.4deg); }}
-      84% {{ opacity: 0.74; transform: translateX(-8px) skewX(-0.8deg); }}
+      0%, 100% {{ opacity: 0.96; transform: translateX(0px); }}
+      28% {{ opacity: 0.62; transform: translateX(6px); }}
+      44% {{ opacity: 0.52; transform: translateX(9px); }}
+      66% {{ opacity: 0.92; transform: translateX(3px); }}
+      84% {{ opacity: 0.74; transform: translateX(-5px); }}
     }}
     @keyframes shaftCloudPass2 {{
       0%, 100% {{ opacity: 0.88; transform: translateX(0px); }}
-      36% {{ opacity: 0.54; transform: translateX(-12px); }}
-      70% {{ opacity: 0.96; transform: translateX(10px); }}
+      36% {{ opacity: 0.54; transform: translateX(-8px); }}
+      70% {{ opacity: 0.96; transform: translateX(6px); }}
+    }}
+    @keyframes moonFloorFade {{
+      0%, 100% {{ opacity: 0.96; }}
+      28% {{ opacity: 0.62; }}
+      44% {{ opacity: 0.52; }}
+      66% {{ opacity: 0.92; }}
+      84% {{ opacity: 0.74; }}
     }}
     @keyframes dustCoreA {{
       0% {{ transform: translate(-18px, 0px) scale(0.68); opacity: 0; }}
@@ -359,22 +390,15 @@ def render_svg(b64_img: str, surface: str) -> str:
       0%, 100% {{ transform: translate(-18px, 8px); opacity: 0.42; }}
       50% {{ transform: translate(22px, -12px); opacity: 0.78; }}
     }}
-    @keyframes waterDrip {{
-      0%, 84% {{ transform: translateY(0px) scaleY(0.6); opacity: 0; }}
-      87% {{ transform: translateY(12px) scaleY(1.0); opacity: 0.32; }}
-      94% {{ transform: translateY(118px) scaleY(1.55); opacity: 0.24; }}
-      98%, 100% {{ transform: translateY(152px) scaleY(0.8); opacity: 0; }}
-    }}
-    .shaft-ray {{ transform-origin: 448px 0px; animation: shaftCloudPass 43s ease-in-out infinite 0s; }}
+{drip_kf}    .shaft-ray {{ transform-origin: 448px 0px; animation: shaftCloudPass 43s ease-in-out infinite 0s; }}
     .shaft-ray-2 {{ transform-origin: 452px 0px; animation: shaftCloudPass2 61s ease-in-out infinite -19s; }}
-    .moon-floor {{ animation: shaftCloudPass 43s ease-in-out infinite 0s; }}
+    .moon-floor {{ transform-origin: 548px 402px; animation: moonFloorFade 43s ease-in-out infinite 0s; }}
     .dust-core-a {{ transform-box: fill-box; transform-origin: center; animation: dustCoreA 16s ease-in-out infinite; }}
     .dust-edge-a {{ transform-box: fill-box; transform-origin: center; animation: dustEdgeA 17s ease-in-out infinite; }}
 {dust_b_cls}    .far-mist-drift {{ animation: farMistDrift 47s ease-in-out infinite -19s; }}
     .mist-rise-1 {{ animation: mistRise 29s ease-in-out infinite -7s; }}
     .mist-rise-2 {{ animation: mistRise 37s ease-in-out infinite -19s; }}
-    .drip-a {{ animation: waterDrip 23s ease-in infinite -6s; }}
-{drip_b_cls}
+{drip_cls}
     /* Balrog Stirring Below the Bridge of Khazad-dum (prime 47s cycle: dormant 0-30%, flaring 40-76%, receding by 88%) */
     @keyframes balrogCycle {{
       0%, 30% {{ opacity: 0.12; }}
@@ -385,9 +409,9 @@ def render_svg(b64_img: str, surface: str) -> str:
       88%, 100% {{ opacity: 0.12; }}
     }}
     @keyframes flameBreath {{
-      0%, 100% {{ transform: scale(0.94); }}
-      38% {{ transform: scale(1.08); }}
-      72% {{ transform: scale(0.98); }}
+      0%, 100% {{ opacity: 0.84; }}
+      38% {{ opacity: 1.00; }}
+      72% {{ opacity: 0.90; }}
     }}
     @keyframes emberRiseA {{
       0% {{ transform: translate(0px, 0px) scale(0.7); opacity: 0; }}
@@ -404,20 +428,24 @@ def render_svg(b64_img: str, surface: str) -> str:
       100% {{ transform: translate(20px, -165px) scale(0.25); opacity: 0; }}
     }}
     .balrog-cycle {{ animation: balrogCycle 47s ease-in-out infinite {balrog_delay}; }}
-    .flame-breath-1 {{ transform-box: fill-box; transform-origin: center bottom; animation: flameBreath 4.3s ease-in-out infinite -0.7s; }}
-    .flame-breath-2 {{ transform-box: fill-box; transform-origin: center bottom; animation: flameBreath 5.9s ease-in-out infinite -1.9s; }}
-    .flame-breath-3 {{ transform-box: fill-box; transform-origin: center bottom; animation: flameBreath 7.1s ease-in-out infinite -3.1s; }}
+    .flame-breath-1 {{ animation: flameBreath 11s ease-in-out infinite -1.7s; }}
+    .flame-breath-2 {{ animation: flameBreath 17s ease-in-out infinite -4.9s; }}
+    .flame-breath-3 {{ animation: flameBreath 23s ease-in-out infinite -9.1s; }}
     .ember-a {{ transform-box: fill-box; transform-origin: center; animation: emberRiseA 9.7s ease-out infinite; }}
     .ember-b {{ transform-box: fill-box; transform-origin: center; animation: emberRiseB 11.3s ease-out infinite; }}
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
       .balrog-cycle {{ opacity: {b_rm:.2f}; }}
+      .flame-breath-1, .flame-breath-2, .flame-breath-3 {{ opacity: 0.92; }}
+      .shaft-ray {{ opacity: 0.90; }}
+      .shaft-ray-2 {{ opacity: 0.85; }}
+      .moon-floor {{ opacity: 0.85; }}
+      .mist-rise-1, .mist-rise-2 {{ opacity: 0.60; }}
       {dust_core_rm} {{ opacity: 0.56; }}
       {dust_edge_rm} {{ opacity: 0.28; }}
       .far-mist-drift {{ opacity: 0.52; transform: none; }}
-      {drip_rm} {{ opacity: 0; }}
-      .ember-a, .ember-b {{ opacity: 0; }}
+{drip_rm_rule}      .ember-a, .ember-b {{ opacity: 0; }}
     }}
   </style>
 
@@ -428,49 +456,38 @@ def render_svg(b64_img: str, surface: str) -> str:
     <!-- 1. Photorealistic Mines of Moria Matte Painting Base -->
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"/>
 
-    <!-- 1b. Distant Abyss Depth Plane: Slow-Drifting Secondary Mist Veil in the Far Background Columns -->
-    <g id="far-chasm-mist" style="mix-blend-mode:screen">
+    <!-- 2. Combined Atmospheric Screen Layer: Far Mist, Moonlight Shaft, Dust Motes, Chasm Mist -->
+    <g id="cavern-atmosphere" style="mix-blend-mode:screen">
       <ellipse cx="780" cy="395" rx="340" ry="74" fill="url(#farChasmMist)" class="far-mist-drift"/>
       <ellipse cx="320" cy="375" rx="260" ry="62" fill="url(#farChasmMist)" class="far-mist-drift" style="animation-delay:-37s"/>
-    </g>
-
-    <!-- 2. Pale Shaft of Cavern Moonlight, Floor-Bounce Pool, Beam-Aware Dust Motes & Water-Drip Glints -->
-    <g id="cavern-light" style="mix-blend-mode:screen">
       <polygon points="418,0 486,0 655,440 365,440" fill="url(#shaftGrad)" class="shaft-ray" filter="url(#blurSoft)"/>
       <polygon points="434,0 472,0 595,410 420,410" fill="url(#shaftGrad)" class="shaft-ray-2" filter="url(#blurGlow)"/>
-      <ellipse cx="512" cy="436" rx="150" ry="26" fill="url(#moonFloorGrad)" class="moon-floor"/>
-      <g filter="url(#blurTight)">
+      <ellipse cx="548" cy="402" rx="90" ry="16" fill="url(#moonFloorGrad)" class="moon-floor"/>
+      <g id="cavern-dust">
         {dust_xml}
-      </g>
-      <g id="cavern-drips"{drips_calm}>
-        {drips_xml}
-      </g>
-    </g>
-
-    <!-- 3. Cool Subterranean Chasm Mist (soft radial gradient, no redundant blurSoft) -->
-    <g id="chasm-mist" style="mix-blend-mode:screen">
+      </g>{drips_xml}
       <ellipse cx="595" cy="690" rx="220" ry="64" fill="url(#chasmMist)" class="mist-rise-1"/>
       <ellipse cx="442" cy="510" rx="110" ry="44" fill="url(#chasmMist)" class="mist-rise-2"/>
     </g>
 
-    <!-- 4. Shadow & Flame: Balrog Crimson-Orange Chasm Underglow and Rising Embers -->
+    <!-- 3. Shadow & Flame: Balrog Crimson-Orange Chasm Underglow and Rising Embers -->
     <g id="balrog-stir" class="balrog-cycle" mask="url(#underBridgeMask)" style="mix-blend-mode:screen">
       <ellipse cx="615" cy="705" rx="330" ry="245" fill="url(#balrogDeepGlow)" class="flame-breath-1"/>
       <ellipse cx="615" cy="730" rx="195" ry="130" fill="url(#balrogDeepGlow)" class="flame-breath-2"/>
-      <ellipse cx="438" cy="508" rx="165" ry="145" fill="url(#balrogFarGlow)" class="flame-breath-3"/>
-      <g filter="url(#blurTight)">
+      <ellipse cx="438" cy="492" rx="115" ry="105" fill="url(#balrogFarGlow)" class="flame-breath-3"/>
+      <g id="balrog-embers">
         {embers_xml}
       </g>
     </g>
 
-    <!-- 4b. Warm Under-Arch Bridge Rim Reflection (synced to Balrog stir) -->
+    <!-- 3b. Warm Under-Arch Bridge Rim Reflection (synced to Balrog stir) -->
     <g id="bridge-rim" class="balrog-cycle" style="mix-blend-mode:screen">
-      <path d="M 476 664 Q 588 566 742 534 Q 842 512 965 538"
+      <path d="M 478 690 Q 560 572 762 518 Q 905 528 978 632"
             fill="none" stroke="url(#bridgeRimGrad)" stroke-width="5.5" stroke-linecap="round" filter="url(#blurGlow)"/>
     </g>
   </g>
 
-  <!-- 5. Surface-specific edge glaze / Home bottom fade -->
+  <!-- 4. {extra_fade_comment} -->
   {extra_fade}
 </svg>
 """

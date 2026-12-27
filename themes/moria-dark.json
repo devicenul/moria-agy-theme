@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/moria-chat.svg",
       "rendering": "auto",
-      "opacity": 0.64
+      "opacity": 0.72
     }
   }
 }
